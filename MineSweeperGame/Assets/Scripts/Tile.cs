@@ -1,0 +1,230 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+[RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
+public class Tile : MonoBehaviour
+{
+    public static GameObject Prefab;
+    public static float BombChance = 0.18f;
+    public static int Seed = 12345;
+    public static float RevealDelay = 0.1f; // time between each "ring" of the flood reveal. Cool effect yk
+    const int MaxFloodTiles = 5000; // safety cap so a low bomb chance can't flood forever & Kaboom the game
+
+    static readonly Dictionary<Vector2Int, Tile> tiles = new Dictionary<Vector2Int, Tile>();
+    static bool firstClickDone;
+    static Vector2Int firstClickPos;
+
+    static readonly Vector2Int[] Neighbours =
+    {
+        new Vector2Int(-1,  1), new Vector2Int(0,  1), new Vector2Int(1,  1),
+        new Vector2Int(-1,  0),                        new Vector2Int(1,  0),
+        new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1),
+    };
+
+    [Header("Sprites")]
+    [SerializeField] Sprite hiddenSprite;
+    [SerializeField] Sprite flagSprite;
+    [SerializeField] Sprite bombSprite;
+    [Tooltip("Element 0 = empty revealed tile, 1-8 = numbers")]
+    [SerializeField] Sprite[] numberSprites = new Sprite[9];
+
+    public Vector2Int GridPos { get; private set; }
+    public bool IsRevealed { get; private set; }
+    public bool IsFlagged { get; private set; }
+    public int AdjacentBombs { get; private set; }
+    public bool IsBomb => CompareTag("Bomb");
+
+    SpriteRenderer sr;
+
+    public static void ResetWorld(GameObject prefab, float bombChance, int seed)
+    {
+        Prefab = prefab;
+        BombChance = bombChance;
+        Seed = seed;
+        tiles.Clear();
+        firstClickDone = false;
+    }
+
+    public static bool Exists(Vector2Int p) => tiles.TryGetValue(p, out Tile t) && t != null;
+
+    public static Tile GetOrCreate(Vector2Int p)
+    {
+        if (tiles.TryGetValue(p, out Tile t) && t != null) return t;
+        return Instantiate(Prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity).GetComponent<Tile>();
+    }
+
+    // Decides if ANY grid position is a bomb, whether or not a tile exists there yet.
+    public static bool IsBombAt(Vector2Int p)
+    {
+        // First click is always safe: the clicked tile and its 8 neighbours are never bombs,
+        // so the first click always opens up an area.
+        if (firstClickDone &&
+            Mathf.Abs(p.x - firstClickPos.x) <= 1 &&
+            Mathf.Abs(p.y - firstClickPos.y) <= 1)
+            return false;
+
+        return Hash01(p.x, p.y) < BombChance;
+    }
+
+    // Same (x, y, seed) always gives the same number between 0 and 1.
+    static float Hash01(int x, int y)
+    {
+        unchecked
+        {
+            uint h = (uint)Seed;
+            h ^= (uint)x * 0x27D4EB2Du;
+            h = (h ^ (h >> 15)) * 0x85EBCA6Bu;
+            h ^= (uint)y * 0x165667B1u;
+            h = (h ^ (h >> 13)) * 0xC2B2AE35u;
+            h ^= h >> 16;
+            return (h & 0xFFFFFF) / 16777216f;
+        }
+    }
+
+    // ================= Unity callbacks =================
+
+    void Awake()
+    {
+        sr = GetComponent<SpriteRenderer>();
+
+        GridPos = Vector2Int.RoundToInt(transform.position);
+        transform.position = new Vector3(GridPos.x, GridPos.y, 0f);
+
+        // Never allow two tiles on the same spot
+        if (tiles.TryGetValue(GridPos, out Tile existing) && existing != null && existing != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        tiles[GridPos] = this;
+
+        UpdateTag();
+        RefreshVisual();
+    }
+
+    void OnDestroy()
+    {
+        if (tiles.TryGetValue(GridPos, out Tile t) && t == this)
+            tiles.Remove(GridPos);
+    }
+
+    // Needs a Collider2D on the tile and the camera tagged "MainCamera"
+    void OnMouseOver()
+    {
+        if (Input.GetMouseButtonDown(0)) OnLeftClick();
+        else if (Input.GetMouseButtonDown(1)) ToggleFlag();
+    }
+
+    // ================= Gameplay =================
+
+    void OnLeftClick()
+    {
+        if (IsRevealed || IsFlagged) return;
+
+        if (!firstClickDone)
+        {
+            firstClickDone = true;
+            firstClickPos = GridPos;
+
+            // Re-tag the safe 3x3 area in case any of it was a bomb before the click
+            UpdateTag();
+            foreach (Vector2Int o in Neighbours)
+                if (tiles.TryGetValue(GridPos + o, out Tile n) && n != null) n.UpdateTag();
+        }
+
+        if (IsBomb)
+        {
+            IsRevealed = true;
+            RefreshVisual();
+            Debug.Log("boomboom");
+            return;
+        }
+
+        StartCoroutine(FloodReveal(this));
+    }
+
+    void ToggleFlag()
+    {
+        if (IsRevealed) return;
+        IsFlagged = !IsFlagged;
+        RefreshVisual();
+    }
+
+    // Reveals ring by ring, waiting RevealDelay between each ring for the animation.
+    // Spawns missing tiles as it goes, since the map is infinite.
+    static IEnumerator FloodReveal(Tile start)
+    {
+        List<Tile> frontier = new List<Tile> { start };
+        HashSet<Vector2Int> queued = new HashSet<Vector2Int> { start.GridPos };
+
+        while (frontier.Count > 0)
+        {
+            List<Tile> next = new List<Tile>();
+
+            foreach (Tile t in frontier)
+            {
+                if (t == null) continue;
+                t.RevealSelf();
+
+                if (t.AdjacentBombs != 0) continue; // numbers stop the spread
+
+                foreach (Vector2Int o in Neighbours)
+                {
+                    Vector2Int p = t.GridPos + o;
+                    if (queued.Contains(p) || queued.Count >= MaxFloodTiles) continue;
+
+                    Tile n = GetOrCreate(p);
+                    if (n == null || n.IsRevealed || n.IsFlagged || n.IsBomb) continue;
+
+                    queued.Add(p);
+                    next.Add(n);
+                }
+            }
+
+            frontier = next;
+            if (frontier.Count > 0) yield return new WaitForSeconds(RevealDelay);
+        }
+    }
+
+    void RevealSelf()
+    {
+        if (IsRevealed) return;
+        IsRevealed = true;
+        IsFlagged = false;
+        AdjacentBombs = CountAdjacentBombs();
+        RefreshVisual();
+    }
+
+    int CountAdjacentBombs()
+    {
+        int count = 0;
+        foreach (Vector2Int o in Neighbours)
+            if (IsBombAt(GridPos + o)) count++;
+        return count;
+    }
+
+    void UpdateTag()
+    {
+        tag = IsBombAt(GridPos) ? "Bomb" : "NotBomb";
+    }
+
+    // ================= Visuals =================
+
+    void RefreshVisual()
+    {
+        Sprite s;
+
+        if (!IsRevealed) s = IsFlagged ? flagSprite : hiddenSprite;
+        else if (IsBomb) s = bombSprite;
+        else s = numberSprites[AdjacentBombs];
+
+        if (s == null)
+        {
+            Debug.LogWarning($"Tile at {GridPos} is missing a sprite for this state", this);
+            return;
+        }
+
+        sr.sprite = s;
+    }
+}
