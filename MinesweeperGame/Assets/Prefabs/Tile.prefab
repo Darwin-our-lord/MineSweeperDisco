@@ -46,6 +46,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96d9b52aa4cd04248866ac1f10f2ad24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tile
+  hiddenSprite: {fileID: 4251932696204339492, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  flagSprite: {fileID: 5103469451270025335, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  bombSprite: {fileID: -6049506476928857514, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  numberSprites:
+  - {fileID: 832789286580774078, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: -2121628431070228569, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: -9148884810605210044, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: -1637142085327383205, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: 6263756984431156967, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: -2740334475980821445, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: 5621994526630459534, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: 3486151878961146113, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  - {fileID: -7897735285266637769, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
 --- !u!212 &5823661781947236423
 SpriteRenderer:
   serializedVersion: 3
