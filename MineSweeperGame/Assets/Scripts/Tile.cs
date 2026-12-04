@@ -194,6 +194,8 @@ public class Tile : MonoBehaviour
         IsFlagged = false;
         AdjacentBombs = CountAdjacentBombs();
         RefreshVisual();
+
+        Gamemanager.instance.AddAreaRevealed(1);
     }
 
     int CountAdjacentBombs()

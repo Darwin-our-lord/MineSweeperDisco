@@ -3,10 +3,11 @@ using UnityEngine;
 
 public class WorldMaker : MonoBehaviour
 {
-    [SerializeField] GameObject playerCam;
+    public static WorldMaker instance;
+
     [SerializeField] GameObject tilePrefab;
 
-    [SerializeField] int radius = 20;
+    [SerializeField] int radius = 5;
 
     [Header("Minesweeper")]
     [SerializeField, Range(0.1f, 0.35f)] float bombChance = 0.18f;
@@ -18,36 +19,34 @@ public class WorldMaker : MonoBehaviour
 
     private void Awake()
     {
+        if (instance == null) instance = this;
+        else
+        {
+            Debug.LogError("Multiple WorldMaker instances detected!");
+            Destroy(gameObject);
+        }
+
         int finalSeed = seed != 0 ? seed : Random.Range(1, int.MaxValue);
         Tile.ResetWorld(tilePrefab, bombChance, finalSeed);
         Tile.RevealDelay = revealDelay;
+
+        StartCoroutine(CreateArea(Vector3.one));
+    }
+    public void ChangeRadius(int newRadius)
+    {
+        radius = newRadius;
     }
 
-    private void FixedUpdate()
+    public IEnumerator CreateArea(Vector3? edgePosition = null)
     {
-        if (cam == null) cam = playerCam.GetComponent<Camera>();
-
-        if (lastCamPos == Vector3.zero)
+        if(edgePosition == null)
         {
-            lastCamPos = playerCam.transform.position;
+            edgePosition = new Vector2(radius-1, 0);
 
-            StartCoroutine(CreateArea(new Vector3(playerCam.transform.position.x, playerCam.transform.position.y, 0)));
+            StartCoroutine(CreateArea(new Vector2(-radius + 1, 0)));
         }
 
-        if (Vector3.Distance(lastCamPos, playerCam.transform.position) > 0.1f)
-        {
-            Vector3 moveDir = (playerCam.transform.position - lastCamPos).normalized;
-            Vector3 edgePosition = GetLeadingEdge(moveDir);
-
-            StartCoroutine(CreateArea(edgePosition+moveDir*radius/3));
-
-            lastCamPos = playerCam.transform.position;
-        }
-    }
-
-    IEnumerator CreateArea(Vector3 edgePosition)
-    {
-        Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(edgePosition.x), Mathf.RoundToInt(edgePosition.y));
+        Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(edgePosition.Value.x), Mathf.RoundToInt(edgePosition.Value.y));
 
         if (!Tile.Exists(gridPos))
         {
@@ -59,24 +58,10 @@ public class WorldMaker : MonoBehaviour
             {
                 Vector2Int neighborPos = gridPos + dir;
 
-                if (Vector2.Distance(neighborPos, (Vector2)playerCam.transform.position) > radius) continue;
+                if (neighborPos.x < -radius || neighborPos.x > radius || neighborPos.y < -radius || neighborPos.y > radius) continue;
 
                 StartCoroutine(CreateArea(new Vector3(neighborPos.x, neighborPos.y, 0f)));
             }
         }
-    }
-
-    private Vector3 GetLeadingEdge(Vector3 moveDir)
-    {
-        float viewportX = Mathf.Clamp01(0.5f + Mathf.Sign(moveDir.x) * 0.5f);
-        float viewportY = Mathf.Clamp01(0.5f + Mathf.Sign(moveDir.y) * 0.5f);
-
-        if (Mathf.Abs(moveDir.x) < 0.1f) viewportX = 0.5f;
-        if (Mathf.Abs(moveDir.y) < 0.1f) viewportY = 0.5f;
-
-        Vector3 edgePos = cam.ViewportToWorldPoint(new Vector3(viewportX, viewportY, 0));
-        edgePos.z = 0f;
-
-        return edgePos;
     }
 }
