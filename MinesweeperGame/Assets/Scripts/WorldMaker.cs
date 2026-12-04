@@ -6,6 +6,8 @@ public class WorldMaker : MonoBehaviour
     [SerializeField] GameObject playerCam;
     [SerializeField] GameObject tilePrefab;
 
+    [SerializeField] int radius = 20;
+
     [Header("Minesweeper")]
     [SerializeField, Range(0.1f, 0.35f)] float bombChance = 0.18f;
     [SerializeField] int seed = 0; // 0 means random seed
@@ -37,7 +39,7 @@ public class WorldMaker : MonoBehaviour
             Vector3 moveDir = (playerCam.transform.position - lastCamPos).normalized;
             Vector3 edgePosition = GetLeadingEdge(moveDir);
 
-            StartCoroutine(CreateArea(edgePosition));
+            StartCoroutine(CreateArea(edgePosition+moveDir*radius/3));
 
             lastCamPos = playerCam.transform.position;
         }
@@ -47,8 +49,6 @@ public class WorldMaker : MonoBehaviour
     {
         Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(edgePosition.x), Mathf.RoundToInt(edgePosition.y));
 
-        // Uses Tile's registry instead of a raycast: a collider that was just spawned
-        // isn't always picked up by a raycast in the same frame, which can cause duplicates.
         if (!Tile.Exists(gridPos))
         {
             Tile.GetOrCreate(gridPos);
@@ -59,8 +59,7 @@ public class WorldMaker : MonoBehaviour
             {
                 Vector2Int neighborPos = gridPos + dir;
 
-                // Measure in 2D so the camera's z (-10) doesn't shrink the radius
-                if (Vector2.Distance(neighborPos, (Vector2)playerCam.transform.position) > 20f) continue;
+                if (Vector2.Distance(neighborPos, (Vector2)playerCam.transform.position) > radius) continue;
 
                 StartCoroutine(CreateArea(new Vector3(neighborPos.x, neighborPos.y, 0f)));
             }
