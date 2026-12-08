@@ -6,6 +6,7 @@ public class WorldMaker : MonoBehaviour
     public static WorldMaker instance;
 
     [SerializeField] GameObject tilePrefab;
+    [SerializeField] GameObject undiscoveredTilePrefab;
 
     [SerializeField] int radius = 5;
     public int Radius => radius; //radius but for other scripts to access it without being able to change it:D
@@ -28,30 +29,33 @@ public class WorldMaker : MonoBehaviour
         }
 
         int finalSeed = seed != 0 ? seed : Random.Range(1, int.MaxValue);
-        Tile.ResetWorld(tilePrefab, bombChance, finalSeed);
+        Tile.ResetWorld(tilePrefab, undiscoveredTilePrefab, bombChance, finalSeed);
         Tile.RevealDelay = revealDelay;
 
         StartCoroutine(CreateArea(Vector3.one));
+        StartCoroutine(CreateArea(null, true));
     }
     public void ChangeRadius(int newRadius)
     {
         radius = newRadius;
     }
 
-    public IEnumerator CreateArea(Vector3? edgePosition = null)
+    public IEnumerator CreateArea(Vector3? Startpos = null, bool isUndiscovered = false)
     {
-        if(edgePosition == null)
+        if(Startpos == null)
         {
-            edgePosition = new Vector2(radius-1, 0);
+            if(isUndiscovered) Startpos = new Vector2(radius + 10 - 1, 0);
+            else Startpos = new Vector2(radius - 1, 0);
 
-            StartCoroutine(CreateArea(new Vector2(-radius + 1, 0)));
+            if(isUndiscovered) StartCoroutine(CreateArea(new Vector2(-radius -10 + 1, 0), isUndiscovered));
+            else StartCoroutine(CreateArea(new Vector2(-radius + 1, 0), isUndiscovered));
         }
 
-        Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(edgePosition.Value.x), Mathf.RoundToInt(edgePosition.Value.y));
+        Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(Startpos.Value.x), Mathf.RoundToInt(Startpos.Value.y));
 
         if (!Tile.Exists(gridPos))
         {
-            Tile.GetOrCreate(gridPos);
+            Tile.GetOrCreate(gridPos, isUndiscovered);
 
             yield return new WaitForSeconds(0.1f);
 
@@ -59,10 +63,30 @@ public class WorldMaker : MonoBehaviour
             {
                 Vector2Int neighborPos = gridPos + dir;
 
-                if (neighborPos.x < -radius || neighborPos.x > radius || neighborPos.y < -radius || neighborPos.y > radius) continue;
+                bool outsideInnerBounds =
+                    neighborPos.x < -radius || neighborPos.x > radius ||
+                    neighborPos.y < -radius || neighborPos.y > radius;
 
-                StartCoroutine(CreateArea(new Vector3(neighborPos.x, neighborPos.y, 0f)));
+                bool outsideOuterBounds =
+                    neighborPos.x < -radius - 10 || neighborPos.x > radius + 10 ||
+                    neighborPos.y < -radius - 10 || neighborPos.y > radius + 10;
+
+                if (!isUndiscovered && outsideInnerBounds) continue;
+                if (isUndiscovered) if (!outsideInnerBounds || outsideOuterBounds)continue;
+
+                StartCoroutine(CreateArea(new Vector3(neighborPos.x, neighborPos.y, 0f), isUndiscovered));
             }
+        }
+    }
+    public void DeleteUnDiscovered()
+    {
+        GameObject[] undiscovered = GameObject.FindGameObjectsWithTag("Undiscovered");
+        foreach (GameObject obj in undiscovered)
+        {
+            if (obj == null) continue;
+            Tile t = obj.GetComponent<Tile>();
+            if (t != null) Tile.RemoveTile(t);
+            Destroy(obj);
         }
     }
 }

@@ -500,6 +500,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldMaker
   tilePrefab: {fileID: 6122229083342096821, guid: f6b48f1247c27d04587d728da1a3d5ea, type: 3}
+  undiscoveredTilePrefab: {fileID: 6122229083342096821, guid: 76ee66ea8737cba4f95a0527ceee5209, type: 3}
   radius: 5
   bombChance: 0.18
   seed: 0

@@ -23,7 +23,9 @@ public class Gamemanager : MonoBehaviour
         if (areaRevealed >= areaRevealedGoal)
         {
             WorldMaker.instance.ChangeRadius(WorldMaker.instance.Radius + radiusIncrease);
+            WorldMaker.instance.DeleteUnDiscovered();
             WorldMaker.instance.StartCoroutine(WorldMaker.instance.CreateArea());
+            WorldMaker.instance.StartCoroutine(WorldMaker.instance.CreateArea(null, true));
             areaRevealedGoal = (int)Mathf.Round((WorldMaker.instance.Radius * WorldMaker.instance.Radius) / 1.3f);
         }
     }

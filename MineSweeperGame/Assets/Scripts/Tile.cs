@@ -5,7 +5,11 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
 public class Tile : MonoBehaviour
 {
+    [SerializeField]bool isUndiscovered; //for the transparent tiles that are outside the radius of the world
+
+
     public static GameObject Prefab;
+    public static GameObject UndiscoveredPrefab;
     public static float BombChance = 0.18f;
     public static int Seed = 12345;
     public static float RevealDelay = 0.1f; // time between each "ring" of the flood reveal. Cool effect yk
@@ -37,9 +41,10 @@ public class Tile : MonoBehaviour
 
     SpriteRenderer sr;
 
-    public static void ResetWorld(GameObject prefab, float bombChance, int seed)
+    public static void ResetWorld(GameObject prefab, GameObject undiscoveredPrefab, float bombChance, int seed)
     {
         Prefab = prefab;
+        UndiscoveredPrefab = undiscoveredPrefab;
         BombChance = bombChance;
         Seed = seed;
         tiles.Clear();
@@ -48,10 +53,10 @@ public class Tile : MonoBehaviour
 
     public static bool Exists(Vector2Int p) => tiles.TryGetValue(p, out Tile t) && t != null;
 
-    public static Tile GetOrCreate(Vector2Int p)
+    public static Tile GetOrCreate(Vector2Int p, bool isUndiscovered = false)
     {
         if (tiles.TryGetValue(p, out Tile t) && t != null) return t;
-        return Instantiate(Prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity).GetComponent<Tile>();
+        return Instantiate(isUndiscovered ? UndiscoveredPrefab : Prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity).GetComponent<Tile>();
     }
 
     // Decides if ANY grid position is a bomb, whether or not a tile exists there yet.
@@ -108,10 +113,17 @@ public class Tile : MonoBehaviour
         if (tiles.TryGetValue(GridPos, out Tile t) && t == this)
             tiles.Remove(GridPos);
     }
+    public static void RemoveTile(Tile t)
+    {
+        if (t != null && tiles.TryGetValue(t.GridPos, out Tile existing) && existing == t)
+            tiles.Remove(t.GridPos);
+    }
 
     // Needs a Collider2D on the tile and the camera tagged "MainCamera"
     void OnMouseOver()
     {
+        if(isUndiscovered) return; // Don't allow interaction with undiscovered tiles (rasmus du holder dig bare langt væk dit "søde rare væsen")
+
         if (Input.GetMouseButtonDown(0)) OnLeftClick();
         else if (Input.GetMouseButtonDown(1)) ToggleFlag();
     }

@@ -41,7 +41,7 @@ public class CameraController : MonoBehaviour
         }
 
         // Camera boundaries
-        float limit = WorldMaker.instance.Radius + 0.49f;
+        float limit = WorldMaker.instance.Radius + 10 + 0.49f;
 
         cam.orthographicSize = Mathf.Min(cam.orthographicSize, limit / Mathf.Max(1f, cam.aspect));
 
