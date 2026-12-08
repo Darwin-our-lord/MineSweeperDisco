@@ -8,6 +8,7 @@ public class WorldMaker : MonoBehaviour
     [SerializeField] GameObject tilePrefab;
 
     [SerializeField] int radius = 5;
+    public int Radius => radius; //radius but for other scripts to access it without being able to change it:D
 
     [Header("Minesweeper")]
     [SerializeField, Range(0.1f, 0.35f)] float bombChance = 0.18f;

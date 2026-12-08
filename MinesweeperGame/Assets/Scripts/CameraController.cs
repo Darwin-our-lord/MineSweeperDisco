@@ -31,7 +31,7 @@ public class CameraController : MonoBehaviour
             Vector3 mouseWorldBefore = cam.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -cam.transform.position.z));
 
             cam.orthographicSize -= scroll;
-            cam.orthographicSize = Mathf.Clamp(cam.orthographicSize, 5f, 9f);
+            cam.orthographicSize = Mathf.Clamp(cam.orthographicSize, 1f, 9f);
 
             Vector3 mouseWorldAfter = cam.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -cam.transform.position.z));
 
@@ -39,5 +39,21 @@ public class CameraController : MonoBehaviour
             transform.position += mouseWorldBefore - mouseWorldAfter;
             
         }
+
+        // Camera boundaries
+        float limit = WorldMaker.instance.Radius + 0.49f;
+
+        cam.orthographicSize = Mathf.Min(cam.orthographicSize, limit / Mathf.Max(1f, cam.aspect));
+
+        float halfHeight = cam.orthographicSize;
+        float halfWidth = halfHeight * cam.aspect;
+
+        Vector3 pos = transform.position;
+
+        pos.x = Mathf.Clamp(pos.x, -limit + halfWidth, limit - halfWidth);
+        pos.y = Mathf.Clamp(pos.y, -limit + halfHeight, limit - halfHeight);
+
+        transform.position = pos;
+
     }
 }
