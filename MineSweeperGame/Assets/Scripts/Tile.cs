@@ -199,7 +199,7 @@ public class Tile : MonoBehaviour
         }
     }
 
-    void RevealSelf()
+    public void RevealSelf(bool countForProgress = true)
     {
         if (IsRevealed) return;
         IsRevealed = true;
@@ -207,7 +207,7 @@ public class Tile : MonoBehaviour
         AdjacentBombs = CountAdjacentBombs();
         RefreshVisual();
 
-        Gamemanager.instance.AddAreaRevealed(1);
+        if (countForProgress) Gamemanager.instance.AddAreaRevealed(1);
     }
 
     int CountAdjacentBombs()

@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class WorldMaker : MonoBehaviour
@@ -57,7 +59,7 @@ public class WorldMaker : MonoBehaviour
         {
             Tile.GetOrCreate(gridPos, isUndiscovered);
 
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(0.05f);
 
             foreach (Vector2Int dir in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
             {
@@ -78,15 +80,31 @@ public class WorldMaker : MonoBehaviour
             }
         }
     }
+    List<Vector3> deletedRevealed = new List<Vector3>();
+    public void RestoreDeletedRevealed()
+    {
+        foreach (Vector3 pos in deletedRevealed)
+        {
+            Tile tile = Tile.GetOrCreate(Vector2Int.RoundToInt(pos));
+            tile.RevealSelf(false);
+        }
+        deletedRevealed.Clear();
+    }
     public void DeleteUnDiscovered()
     {
-        GameObject[] undiscovered = GameObject.FindGameObjectsWithTag("Undiscovered");
-        foreach (GameObject obj in undiscovered)
+        foreach (Tile tile in FindObjectsByType<Tile>())
         {
-            if (obj == null) continue;
-            Tile t = obj.GetComponent<Tile>();
-            if (t != null) Tile.RemoveTile(t);
-            Destroy(obj);
+            if (tile == null) continue;
+            if(tile.gameObject.name.Contains("UndiscoveredTile"))
+            {
+                if (tile.IsRevealed)
+                {
+                    deletedRevealed.Add(tile.transform.position);
+                }
+                Tile.RemoveTile(tile);
+                Destroy(tile.gameObject);
+            }
         }
+        RestoreDeletedRevealed();
     }
 }
