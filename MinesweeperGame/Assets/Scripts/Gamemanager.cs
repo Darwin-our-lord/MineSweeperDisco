@@ -6,7 +6,7 @@ public class Gamemanager : MonoBehaviour
     int score = 0;
     int areaRevealed = 0;
     int areaRevealedGoal = 40;
-    int radiusIncrease = 5;
+    int radiusIncrease = 2;
 
     private void Awake()
     {
@@ -26,7 +26,7 @@ public class Gamemanager : MonoBehaviour
             WorldMaker.instance.DeleteUnDiscovered();
             WorldMaker.instance.StartCoroutine(WorldMaker.instance.CreateArea());
             WorldMaker.instance.StartCoroutine(WorldMaker.instance.CreateArea(null, true));
-            areaRevealedGoal = (int)Mathf.Round((WorldMaker.instance.Radius * WorldMaker.instance.Radius) / 1.3f);
+            areaRevealedGoal = (int)Mathf.Round((WorldMaker.instance.Radius * 2 * WorldMaker.instance.Radius * 2) / 1.5f);
         }
     }
 

@@ -170,6 +170,8 @@ public class Tile : MonoBehaviour
         List<Tile> frontier = new List<Tile> { start };
         HashSet<Vector2Int> queued = new HashSet<Vector2Int> { start.GridPos };
 
+        int counter = 0;//counter for the number of tiles revealed in this flood
+
         while (frontier.Count > 0)
         {
             List<Tile> next = new List<Tile>();
@@ -177,7 +179,9 @@ public class Tile : MonoBehaviour
             foreach (Tile t in frontier)
             {
                 if (t == null) continue;
-                t.RevealSelf();
+                t.RevealSelf(false);
+
+                counter++;
 
                 if (t.AdjacentBombs != 0) continue; // numbers stop the spread
 
@@ -197,6 +201,7 @@ public class Tile : MonoBehaviour
             frontier = next;
             if (frontier.Count > 0) yield return new WaitForSeconds(RevealDelay);
         }
+        Gamemanager.instance.AddAreaRevealed(counter);
     }
 
     public void RevealSelf(bool countForProgress = true)
