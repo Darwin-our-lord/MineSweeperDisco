@@ -1,12 +1,183 @@
+using System;
+using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
+enum InputMode
+{
+    Flag,
+    Reveal,
+    moveleft,
+    moveright,
+    moveup,
+    movedown
+}
 
 public class MenuManager : MonoBehaviour
 {
+    [SerializeField] GameObject mainMenu;
+    [SerializeField] GameObject settingsMenu;
+    [Header("")]
+    [SerializeField] GameObject FlagInputButton;
+    [SerializeField] GameObject RevealInputButton;
+    [SerializeField] GameObject MoveLeftInputButton;
+    [SerializeField] GameObject MoveRightInputButton;
+    [SerializeField] GameObject MoveUpInputButton;
+    [SerializeField] GameObject MoveDownInputButton;
+    [Header("")]
+    [SerializeField] private InputActionAsset inputActions;
+    InputAction FlagAction;
+    InputAction RevealAction;
+    InputAction MoveLeftAction;
+    InputAction MoveRightAction;
+    InputAction MoveUpAction;
+    InputAction MoveDownAction;
+
+    private void Awake()
+    {
+        var gameplayMap = inputActions.FindActionMap("Player", throwIfNotFound: true);
+        FlagAction = gameplayMap.FindAction("Flag", throwIfNotFound: true);
+        RevealAction = gameplayMap.FindAction("Reveal", throwIfNotFound: true);
+        MoveLeftAction = gameplayMap.FindAction("MoveLeft", throwIfNotFound: true);
+        MoveRightAction = gameplayMap.FindAction("MoveRight", throwIfNotFound: true);
+        MoveUpAction = gameplayMap.FindAction("MoveUp", throwIfNotFound: true);
+        MoveDownAction = gameplayMap.FindAction("MoveDown", throwIfNotFound: true);
+    }
+
     public void PlayGameButton()
     {
         UnityEngine.SceneManagement.SceneManager.LoadScene("GameScene");
     }
+    public void QuitGameButton()
+    {
+        Application.Quit();
+    }
+    public void SettingsMenuButton()
+    {
+        mainMenu.SetActive(false);
+        settingsMenu.SetActive(true);
+    }
+    public void BackButton()
+    {
+        mainMenu.SetActive(true);
+        settingsMenu.SetActive(false);
+    }
 
+    public void SetInputModeForFlag()
+    {
+        FlagInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Flag: ???";
+        StartCoroutine(WaitForInput(InputMode.Flag));
+    }
 
+    public void SetInputModeForReveal()
+    {
+        RevealInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Reveal: ???";
+        StartCoroutine(WaitForInput(InputMode.Reveal));
+    }
+    public void SetInputModeForMoveRight()
+    {
+        MoveRightInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Right: ???";
+        StartCoroutine(WaitForInput(InputMode.moveright));
+    }
+
+    public void SetInputModeForMoveLeft()
+    {
+        MoveLeftInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Left: ???";
+        StartCoroutine(WaitForInput(InputMode.moveleft));
+    }
+
+    public void SetInputModeForMoveUp()
+    {
+        MoveUpInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Up: ???";
+        StartCoroutine(WaitForInput(InputMode.moveup));
+    }
+
+    public void SetInputModeForMoveDown()
+    {
+        MoveDownInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Down: ???";
+        StartCoroutine(WaitForInput(InputMode.movedown));
+    }
+
+    public void ResetInputBindings()
+    {
+        ResetFlagBinding();
+        ResetRevealBinding();
+        ResetMoveLeftBinding();
+        ResetMoveRightBinding();
+        ResetMoveUpBinding();
+        ResetMoveDownBinding();
+    }
+    public void ResetFlagBinding()
+    {
+        FlagAction.RemoveBindingOverride(0);
+    }
+    public void ResetRevealBinding()
+    {
+        RevealAction.RemoveBindingOverride(0);
+    }
+    public void ResetMoveLeftBinding()
+    {
+        MoveLeftAction.RemoveBindingOverride(0);
+    }
+    public void ResetMoveRightBinding()
+    {
+        MoveRightAction.RemoveBindingOverride(0);
+    }
+    public void ResetMoveUpBinding()
+    {
+        MoveUpAction.RemoveBindingOverride(0);
+    }
+    public void ResetMoveDownBinding()
+    {
+        MoveDownAction.RemoveBindingOverride(0);
+    }
+
+    IEnumerator WaitForInput(InputMode inputMode)
+    {
+        bool inputReceived = false;
+
+        while(!inputReceived)
+        {
+            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+            {
+                foreach (var key in Keyboard.current.allKeys)
+                {
+                    if (key.wasPressedThisFrame)
+                    {
+                        switch (inputMode)
+                        {
+                            case InputMode.Flag:
+                                FlagInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Flag: " + key.displayName;
+                                FlagAction.ApplyBindingOverride(0, key.path);
+                                break;
+                            case InputMode.Reveal:
+                                RevealInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Reveal: " + key.displayName;
+                                RevealAction.ApplyBindingOverride(0, key.path);
+                                break;
+                            case InputMode.moveleft:
+                                MoveLeftInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Left: " + key.displayName;
+                                MoveLeftAction.ApplyBindingOverride(0, key.path);
+                                break;
+                            case InputMode.moveright:
+                                MoveRightInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Right: " + key.displayName;
+                                MoveRightAction.ApplyBindingOverride(0, key.path);
+                                break;
+                            case InputMode.moveup:
+                                MoveUpInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Up: " + key.displayName;
+                                MoveUpAction.ApplyBindingOverride(0, key.path);
+                                break;
+                            case InputMode.movedown:
+                                MoveDownInputButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "Move Down: " + key.displayName;
+                                MoveDownAction.ApplyBindingOverride(0, key.path);
+                                break;
+                        }
+                        yield break; // Exit the coroutine once a key is found
+                    }
+                }
+            }
+            yield return null;
+
+        }
+    }
 
 }
