@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CameraController : MonoBehaviour
 {
@@ -6,25 +7,45 @@ public class CameraController : MonoBehaviour
     [SerializeField] float cameraSprintSpeed; //is set using the settings script at the start of the game
     [SerializeField] float panBorderThickness;
 
+    InputAction MoveLeftAction;
+    InputAction MoveRightAction;
+    InputAction MoveUpAction;
+    InputAction MoveDownAction;
+    InputAction SprintAction;
+    InputAction ScrollAction;
+    private void Awake()
+    {
+        MoveLeftAction = InputSystem.actions.FindAction("MoveLeft", throwIfNotFound: true);
+        MoveRightAction = InputSystem.actions.FindAction("MoveRight", throwIfNotFound: true);
+        MoveDownAction = InputSystem.actions.FindAction("MoveDown", throwIfNotFound: true);
+        MoveUpAction = InputSystem.actions.FindAction("MoveUp", throwIfNotFound: true);
+        SprintAction = InputSystem.actions.FindAction("Sprint", throwIfNotFound: true);
+        ScrollAction = InputSystem.actions.FindAction("Scroll", throwIfNotFound: true);
+    }
+
     void Update()
     {
-        float hor = Input.GetAxisRaw("Horizontal");
-        float ver = Input.GetAxisRaw("Vertical");
+        float hor = 0;
+        float ver = 0;
 
+        if(MoveRightAction.IsPressed()) { hor = 1; }
+        if(MoveLeftAction.IsPressed())  { hor = -1;}
+        if(MoveUpAction.IsPressed())    { ver = 1; }
+        if(MoveDownAction.IsPressed())  { ver = -1;}
 
-        if (Input.mousePosition.y >= Screen.height - panBorderThickness) { ver = 1; }//top
-        if (Input.mousePosition.y <= panBorderThickness) { ver = -1; }//bot
-        if (Input.mousePosition.x >= Screen.width - panBorderThickness) { hor = 1; }//right
-        if (Input.mousePosition.x <= panBorderThickness) { hor = -1; }//left
+        Vector3 mouseWorldPos = new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0);
+
+        if (mouseWorldPos.y >= Screen.height - panBorderThickness) { ver = 1; }//top
+        if (mouseWorldPos.y <= panBorderThickness) { ver = -1; }//bot
+        if (mouseWorldPos.x >= Screen.width - panBorderThickness) { hor = 1; }//right
+        if (mouseWorldPos.x <= panBorderThickness) { hor = -1; }//left
         
 
-        if (Input.GetKey(KeyCode.LeftShift)) transform.position += new Vector3(hor, ver, 0).normalized * cameraSprintSpeed * Time.deltaTime;
+        if (SprintAction.IsPressed()) transform.position += new Vector3(hor, ver, 0).normalized * cameraSprintSpeed * Time.deltaTime;
         else transform.position += new Vector3(hor, ver, 0).normalized * cameraSpeed * Time.deltaTime;
 
-        if (Input.GetKeyDown(KeyCode.T)) transform.position = new Vector3(0, 0, -10);
-
         Camera cam = GetComponent<Camera>();
-        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        float scroll = ScrollAction.ReadValue<float>();
 
         if (scroll != 0)
         {
