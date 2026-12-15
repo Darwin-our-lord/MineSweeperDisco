@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
 public class Tile : MonoBehaviour
@@ -40,6 +41,10 @@ public class Tile : MonoBehaviour
     public bool IsBomb => CompareTag("Bomb");
 
     SpriteRenderer sr;
+
+    InputAction RevealAction;
+    InputAction FlagAction;
+
 
     public static void ResetWorld(GameObject prefab, GameObject undiscoveredPrefab, float bombChance, int seed)
     {
@@ -91,6 +96,9 @@ public class Tile : MonoBehaviour
 
     void Awake()
     {
+        RevealAction = InputSystem.actions.FindAction("Reveal", throwIfNotFound: true);
+        FlagAction = InputSystem.actions.FindAction("Flag", throwIfNotFound: true);
+
         sr = GetComponent<SpriteRenderer>();
 
         GridPos = Vector2Int.RoundToInt(transform.position);
@@ -124,8 +132,8 @@ public class Tile : MonoBehaviour
     {
         if(isUndiscovered) return; // Don't allow interaction with undiscovered tiles (rasmus du holder dig bare langt væk dit "søde rare væsen")
 
-        if (Input.GetMouseButtonDown(0)) OnLeftClick();
-        else if (Input.GetMouseButtonDown(1)) ToggleFlag();
+        if (RevealAction.IsPressed()) OnLeftClick();
+        else if (FlagAction.IsPressed()) ToggleFlag();
     }
 
     // ================= Gameplay =================
