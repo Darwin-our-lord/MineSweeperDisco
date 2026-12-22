@@ -33,7 +33,7 @@ public class CameraController : MonoBehaviour
         if(MoveUpAction.IsPressed())    { ver = 1; }
         if(MoveDownAction.IsPressed())  { ver = -1;}
 
-        Vector3 mouseWorldPos = new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0);
+        Vector3 mouseWorldPos = new Vector3(Mouse.current.position.x.ReadValue(), Mouse.current.position.y.ReadValue(), 0);
 
         if (mouseWorldPos.y >= Screen.height - panBorderThickness) { ver = 1; }//top
         if (mouseWorldPos.y <= panBorderThickness) { ver = -1; }//bot
@@ -49,12 +49,12 @@ public class CameraController : MonoBehaviour
 
         if (scroll != 0)
         {
-            Vector3 mouseWorldBefore = cam.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -cam.transform.position.z));
+            Vector3 mouseWorldBefore = cam.ScreenToWorldPoint(new Vector3(Mouse.current.position.x.ReadValue(), Mouse.current.position.y.ReadValue(), -cam.transform.position.z));
 
             cam.orthographicSize -= scroll;
             cam.orthographicSize = Mathf.Clamp(cam.orthographicSize, 1f, 9f);
 
-            Vector3 mouseWorldAfter = cam.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -cam.transform.position.z));
+            Vector3 mouseWorldAfter = cam.ScreenToWorldPoint(new Vector3(Mouse.current.position.x.ReadValue(), Mouse.current.position.y.ReadValue(), -cam.transform.position.z));
 
 
             transform.position += mouseWorldBefore - mouseWorldAfter;
