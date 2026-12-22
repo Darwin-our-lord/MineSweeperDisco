@@ -89,6 +89,12 @@ public class Tile : MonoBehaviour
         return Hash01(p.x, p.y) < BombChance;
     }
 
+    // Decides if ANY grid position is a Flag
+    public static bool IsFlaggedAt(Vector2Int p)
+    {
+        return tiles[p].IsFlagged;
+    }
+
     // Same (x, y, seed) always gives the same number between 0 and 1.
     protected static float Hash01(int x, int y)
     {
@@ -152,7 +158,7 @@ public class Tile : MonoBehaviour
 
     protected virtual void OnLeftClick()
     {
-        if (IsRevealed || IsFlagged) return;
+        if (IsFlagged) return;
 
         if (!firstClickDone)
         {
@@ -173,7 +179,22 @@ public class Tile : MonoBehaviour
             return;
         }
 
-        StartCoroutine(FloodReveal(this));
+        if (IsRevealed)
+        {
+            if (AdjacentBombs == CountAdjacentBombs() && CountAdjacentFlags() == AdjacentBombs)
+            {
+                foreach (Vector2Int o in Neighbours)
+                {
+                    Vector2Int p = GridPos + o;
+                    if (!tiles.TryGetValue(p, out Tile n) || n == null) continue;
+                    if (!n.IsRevealed && !n.IsFlagged) n.OnLeftClick();
+                }
+            }
+        }
+        else
+        {
+            StartCoroutine(FloodReveal(this));
+        } 
     }
 
     protected virtual void ToggleFlag()
@@ -242,7 +263,13 @@ public class Tile : MonoBehaviour
             if (IsBombAt(GridPos + o)) count++;
         return count;
     }
-
+    protected virtual int CountAdjacentFlags()
+    {
+        int count = 0;
+        foreach (Vector2Int o in Neighbours)
+            if (IsFlaggedAt(GridPos + o)) count++;
+        return count;
+    }
     protected virtual void UpdateTag()
     {
         tag = IsBombAt(GridPos) ? "Bomb" : "NotBomb";
