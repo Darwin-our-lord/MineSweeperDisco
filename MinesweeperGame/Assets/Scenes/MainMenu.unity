@@ -5220,6 +5220,8 @@ MonoBehaviour:
   MoveRightInputButton: {fileID: 940833985}
   MoveUpInputButton: {fileID: 138347890}
   MoveDownInputButton: {fileID: 1056020958}
+  sfxSlider: {fileID: 685250167}
+  bgmSlider: {fileID: 147359270}
   inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   inputBlocker: {fileID: 299950385}
   pauseMenu: {fileID: 0}

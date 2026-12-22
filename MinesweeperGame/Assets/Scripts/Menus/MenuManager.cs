@@ -29,8 +29,13 @@ public class MenuManager : MonoBehaviour
     [SerializeField] GameObject MoveUpInputButton;
     [SerializeField] GameObject MoveDownInputButton;
     [Header("")]
+    [SerializeField] Slider sfxSlider;
+    [SerializeField] Slider bgmSlider;
+    [Header("")]
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private GameObject inputBlocker;
+
+
 
     [Header("")]
     [Header("-- Playing --")]
@@ -54,6 +59,8 @@ public class MenuManager : MonoBehaviour
         MoveUpAction = gameplayMap.FindAction("MoveUp", throwIfNotFound: true);
         MoveDownAction = gameplayMap.FindAction("MoveDown", throwIfNotFound: true);
         pauseAction = gameplayMap.FindAction("Pause", throwIfNotFound: true);
+
+        SetSliders();
     }
     private void Update()
     {
@@ -64,7 +71,11 @@ public class MenuManager : MonoBehaviour
             Time.timeScale = pauseMenu.activeSelf ? 0f : 1f;
         }
     }
-
+    private void SetSliders()
+    {
+        if(sfxSlider != null) sfxSlider.value = Settings.sfxVolume;
+        if(bgmSlider != null) bgmSlider.value = Settings.bgmusicVolume;
+    }
     public void SetSFXVolume(float volume)
     {
         Settings.sfxVolume = volume;
@@ -72,6 +83,7 @@ public class MenuManager : MonoBehaviour
     public void SetBGMVolume(float volume)
     {
         Settings.bgmusicVolume = volume;
+        SoundManager.instance.ChangeBackgroundMusicVolumeDuringPlay();
     }
 
     public void ResumeButton()
