@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 39113800}
   - component: {fileID: 39113799}
   - component: {fileID: 39113798}
+  - component: {fileID: 39113801}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -252,6 +253,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 39113796}
   m_CullTransparentMesh: 1
+--- !u!114 &39113801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39113796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a213f71b0e02a946bd9c29e0b7ce0a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &64078843
 GameObject:
   m_ObjectHideFlags: 0
@@ -1657,6 +1670,7 @@ GameObject:
   - component: {fileID: 1817509683}
   - component: {fileID: 1817509682}
   - component: {fileID: 1817509681}
+  - component: {fileID: 1817509684}
   m_Layer: 5
   m_Name: RestartButton
   m_TagString: Untagged
@@ -1778,6 +1792,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1817509679}
   m_CullTransparentMesh: 1
+--- !u!114 &1817509684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817509679}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a213f71b0e02a946bd9c29e0b7ce0a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &1864391609
 GameObject:
   m_ObjectHideFlags: 0
@@ -1790,6 +1816,7 @@ GameObject:
   - component: {fileID: 1864391613}
   - component: {fileID: 1864391612}
   - component: {fileID: 1864391611}
+  - component: {fileID: 1864391614}
   m_Layer: 5
   m_Name: ResumeButton
   m_TagString: Untagged
@@ -1839,7 +1866,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1, g: 0, b: 0, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.7433963, g: 0.7433963, b: 0.7433963, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
@@ -1911,6 +1938,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1864391609}
   m_CullTransparentMesh: 1
+--- !u!114 &1864391614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1864391609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a213f71b0e02a946bd9c29e0b7ce0a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &2083655846
 GameObject:
   m_ObjectHideFlags: 0
@@ -1923,6 +1962,7 @@ GameObject:
   - component: {fileID: 2083655850}
   - component: {fileID: 2083655849}
   - component: {fileID: 2083655848}
+  - component: {fileID: 2083655851}
   m_Layer: 5
   m_Name: MainMenuButton
   m_TagString: Untagged
@@ -2044,6 +2084,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2083655846}
   m_CullTransparentMesh: 1
+--- !u!114 &2083655851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083655846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a213f71b0e02a946bd9c29e0b7ce0a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
