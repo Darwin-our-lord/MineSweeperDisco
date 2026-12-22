@@ -272,7 +272,6 @@ MonoBehaviour:
   cameraSpeed: 5
   cameraSprintSpeed: 9
   panBorderThickness: 2
-  inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -457,6 +456,8 @@ MonoBehaviour:
   bombChance: 0.18001
   seed: 0
   revealDelay: 0.1
+  discoveredPositionsPerFrame: 2
+  undiscoveredPositionsPerFrame: 5
 --- !u!4 &1458200996
 Transform:
   m_ObjectHideFlags: 0
