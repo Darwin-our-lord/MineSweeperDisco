@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 enum InputMode
 {
@@ -15,6 +16,7 @@ enum InputMode
 
 public class MenuManager : MonoBehaviour
 {
+    [Header("-- In Menu --")]
     [SerializeField] GameObject mainMenu;
     [SerializeField] GameObject settingsMenu;
     [Header("")]
@@ -26,13 +28,19 @@ public class MenuManager : MonoBehaviour
     [SerializeField] GameObject MoveDownInputButton;
     [Header("")]
     [SerializeField] private InputActionAsset inputActions;
+
+    [Header("")]
+    [Header("-- Playing --")]
+    [SerializeField] GameObject pauseMenu;
+
+
     InputAction FlagAction;
     InputAction RevealAction;
     InputAction MoveLeftAction;
     InputAction MoveRightAction;
     InputAction MoveUpAction;
     InputAction MoveDownAction;
-
+    InputAction pauseAction;
     private void Awake()
     {
         var gameplayMap = inputActions.FindActionMap("Player", throwIfNotFound: true);
@@ -42,11 +50,29 @@ public class MenuManager : MonoBehaviour
         MoveRightAction = gameplayMap.FindAction("MoveRight", throwIfNotFound: true);
         MoveUpAction = gameplayMap.FindAction("MoveUp", throwIfNotFound: true);
         MoveDownAction = gameplayMap.FindAction("MoveDown", throwIfNotFound: true);
+        pauseAction = gameplayMap.FindAction("Pause", throwIfNotFound: true);
     }
-
+    private void Update()
+    {
+        if(pauseAction.triggered)
+        {
+            EventSystem.current.SetSelectedGameObject(pauseMenu.transform.GetChild(2).gameObject);
+            pauseMenu.SetActive(!pauseMenu.activeSelf);
+            Time.timeScale = pauseMenu.activeSelf ? 0f : 1f;
+        }
+    }
+    public void ResumeButton()
+    {
+        pauseMenu.SetActive(false);
+        Time.timeScale = 1f;
+    }
     public void PlayGameButton()
     {
         UnityEngine.SceneManagement.SceneManager.LoadScene("GameScene");
+    }
+    public void MainMenuButton()
+    {
+        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
     }
     public void QuitGameButton()
     {

@@ -168,7 +168,7 @@ public class WorldMaker : MonoBehaviour
         }
         else
         {
-            otherTileChance = radius < 15 ? 0 : radius < 30 ? 10 : radius < 50 ? 15 : 20;
+            otherTileChance = radius < 10 ? 0 : radius < 30 ? 5 : radius < 50 ? 10 : 20;
         }
     }
 
