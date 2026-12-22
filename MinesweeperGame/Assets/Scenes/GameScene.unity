@@ -456,6 +456,9 @@ MonoBehaviour:
   bombChance: 0.18001
   seed: 0
   revealDelay: 0.1
+  otherTileChance: 0
+  customPrefabs:
+  - {fileID: 6122229083342096821, guid: b5cc971acab6ac74f880901dafc4cf39, type: 3}
   discoveredPositionsPerFrame: 2
   undiscoveredPositionsPerFrame: 5
 --- !u!4 &1458200996

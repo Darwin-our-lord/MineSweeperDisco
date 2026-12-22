@@ -7,8 +7,8 @@ public class WorldMaker : MonoBehaviour
 {
     public static WorldMaker instance;
 
-    [SerializeField] GameObject tilePrefab;
-    [SerializeField] GameObject undiscoveredTilePrefab;
+    [SerializeField] GameObject tilePrefab; //the tiles that are inside the radius of the interactable world
+    [SerializeField] GameObject undiscoveredTilePrefab; //the tiles that are outside the radius of the interactable world
 
     [SerializeField] int radius = 5;
     public int Radius => radius; //radius but for other scripts to access it without being able to change it:D
@@ -18,11 +18,16 @@ public class WorldMaker : MonoBehaviour
     [SerializeField] int seed = 0; // 0 means random seed
     [SerializeField] float revealDelay = 0.1f;
 
+    [Header("Custom tiles!")]
+    [SerializeField] int otherTileChance = 0; //chance of a custom tile spawning in percent
+    [SerializeField] GameObject[] customPrefabs;
+
+
     [Header("Delay stuff")]
     [SerializeField, Min(1)] int discoveredPositionsPerFrame = 1;
     [SerializeField, Min(1)] int undiscoveredPositionsPerFrame = 50;
 
-    private static readonly Vector2Int[] Directions =
+    private static readonly Vector2Int[] Directions = //litterally just the 4 cardinal directions if this somehow makes you confused then fuck you<3
     {
         Vector2Int.up,
         Vector2Int.down,
@@ -38,7 +43,7 @@ public class WorldMaker : MonoBehaviour
         }
         else
         {
-            Debug.LogError("Multiple WorldMaker instances detected!");
+            Debug.LogError("Multiple WorldMaker instances detected!"); //hvis den her nogensinde gør noget så det Birk's skyld
             Destroy(gameObject);
             return;
         }
@@ -46,6 +51,7 @@ public class WorldMaker : MonoBehaviour
         int finalSeed = seed != 0 ? seed : Random.Range(1, int.MaxValue);
 
         Tile.ResetWorld(tilePrefab, undiscoveredTilePrefab, bombChance, finalSeed);
+        Tile.SetCustomPrefabs(customPrefabs);
         Tile.RevealDelay = revealDelay;
 
         StartCoroutine(CreateArea(Vector3.one));
@@ -123,7 +129,14 @@ public class WorldMaker : MonoBehaviour
 
             if (!Tile.Exists(gridPos))
             {
-                Tile.GetOrCreate(gridPos, isUndiscovered);
+                if(Random.Range(0, 100) < otherTileChance && isUndiscovered == false)
+                {
+                    Tile.GetOrCreate(gridPos, isUndiscovered, true);
+                }
+                else
+                {
+                    Tile.GetOrCreate(gridPos, isUndiscovered);
+                }
 
                 positionsProcessed++;
 
@@ -141,9 +154,23 @@ public class WorldMaker : MonoBehaviour
                 QueuePosition(positions, visited, neighbour, isUndiscovered, generationRadius);
             }
         }
+
+        ChangeOtherTileChance();
     }
 
     List<Vector3> deletedRevealed = new List<Vector3>();
+
+    void ChangeOtherTileChance(int newChance = -1)
+    {
+        if(newChance >= 0)
+        {
+            otherTileChance = newChance;
+        }
+        else
+        {
+            otherTileChance = radius < 15 ? 0 : radius < 30 ? 5 : radius < 50 ? 10 : 20;
+        }
+    }
 
     public void RestoreDeletedRevealed()
     {

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
 public class Tile : MonoBehaviour
 {
-    [SerializeField]bool isUndiscovered; //for the transparent tiles that are outside the radius of the world
+    [SerializeField] protected bool isUndiscovered; //for the transparent tiles that are outside the radius of the world
 
 
     public static GameObject Prefab;
@@ -14,13 +14,13 @@ public class Tile : MonoBehaviour
     public static float BombChance = 0.18f;
     public static int Seed = 12345;
     public static float RevealDelay = 0.1f; // time between each "ring" of the flood reveal. Cool effect yk
-    const int MaxFloodTiles = 5000; // safety cap so a low bomb chance can't flood forever & Kaboom the game
+    protected const int MaxFloodTiles = 5000; // safety cap so a low bomb chance can't flood forever & Kaboom the game
 
-    static readonly Dictionary<Vector2Int, Tile> tiles = new Dictionary<Vector2Int, Tile>();
-    static bool firstClickDone;
-    static Vector2Int firstClickPos;
+    protected static readonly Dictionary<Vector2Int, Tile> tiles = new Dictionary<Vector2Int, Tile>();
+    protected static bool firstClickDone;
+    protected static Vector2Int firstClickPos;
 
-    static readonly Vector2Int[] Neighbours =
+    protected static readonly Vector2Int[] Neighbours =
     {
         new Vector2Int(-1,  1), new Vector2Int(0,  1), new Vector2Int(1,  1),
         new Vector2Int(-1,  0),                        new Vector2Int(1,  0),
@@ -28,11 +28,11 @@ public class Tile : MonoBehaviour
     };
 
     [Header("Sprites")]
-    [SerializeField] Sprite hiddenSprite;
-    [SerializeField] Sprite flagSprite;
-    [SerializeField] Sprite bombSprite;
+    [SerializeField] protected Sprite hiddenSprite;
+    [SerializeField] protected Sprite flagSprite;
+    [SerializeField] protected Sprite bombSprite;
     [Tooltip("Element 0 = empty revealed tile, 1-8 = numbers")]
-    [SerializeField] Sprite[] numberSprites = new Sprite[9];
+    [SerializeField] protected Sprite[] numberSprites = new Sprite[9];
 
     public Vector2Int GridPos { get; private set; }
     public bool IsRevealed { get; private set; }
@@ -40,10 +40,10 @@ public class Tile : MonoBehaviour
     public int AdjacentBombs { get; private set; }
     public bool IsBomb => CompareTag("Bomb");
 
-    SpriteRenderer sr;
+    protected SpriteRenderer sr;
 
-    InputAction RevealAction;
-    InputAction FlagAction;
+    protected InputAction RevealAction;
+    protected InputAction FlagAction;
 
 
     public static void ResetWorld(GameObject prefab, GameObject undiscoveredPrefab, float bombChance, int seed)
@@ -57,11 +57,23 @@ public class Tile : MonoBehaviour
     }
 
     public static bool Exists(Vector2Int p) => tiles.TryGetValue(p, out Tile t) && t != null;
+    private static GameObject[] customPrefabs;
 
-    public static Tile GetOrCreate(Vector2Int p, bool isUndiscovered = false)
+    public static void SetCustomPrefabs(GameObject[] prefabs)
+    {
+        customPrefabs = prefabs;
+    }
+    public static Tile GetOrCreate(Vector2Int p, bool isUndiscovered = false, bool customTile = false)
     {
         if (tiles.TryGetValue(p, out Tile t) && t != null) return t;
-        return Instantiate(isUndiscovered ? UndiscoveredPrefab : Prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity).GetComponent<Tile>();
+
+        GameObject prefab = customTile && customPrefabs != null && customPrefabs.Length > 0 ? customPrefabs[Random.Range(0, customPrefabs.Length)] : (isUndiscovered ? UndiscoveredPrefab : Prefab);
+        
+        Tile newTile = Instantiate(prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity).GetComponent<Tile>();
+
+        newTile.isUndiscovered = isUndiscovered;
+
+        return newTile;
     }
 
     // Decides if ANY grid position is a bomb, whether or not a tile exists there yet.
@@ -78,7 +90,7 @@ public class Tile : MonoBehaviour
     }
 
     // Same (x, y, seed) always gives the same number between 0 and 1.
-    static float Hash01(int x, int y)
+    protected static float Hash01(int x, int y)
     {
         unchecked
         {
@@ -94,7 +106,7 @@ public class Tile : MonoBehaviour
 
     // ================= Unity callbacks =================
 
-    void Awake()
+    protected virtual void Awake()
     {
         RevealAction = InputSystem.actions.FindAction("Reveal", throwIfNotFound: true);
         FlagAction = InputSystem.actions.FindAction("Flag", throwIfNotFound: true);
@@ -116,7 +128,7 @@ public class Tile : MonoBehaviour
         RefreshVisual();
     }
 
-    void OnDestroy()
+    protected virtual void OnDestroy()
     {
         if (tiles.TryGetValue(GridPos, out Tile t) && t == this)
             tiles.Remove(GridPos);
@@ -128,7 +140,7 @@ public class Tile : MonoBehaviour
     }
 
     // Needs a Collider2D on the tile and the camera tagged "MainCamera"
-    void OnMouseOver()
+    protected virtual void OnMouseOver()
     {
         if(isUndiscovered) return; // Don't allow interaction with undiscovered tiles (rasmus du holder dig bare langt væk dit "søde rare væsen")
 
@@ -138,7 +150,7 @@ public class Tile : MonoBehaviour
 
     // ================= Gameplay =================
 
-    void OnLeftClick()
+    protected virtual void OnLeftClick()
     {
         if (IsRevealed || IsFlagged) return;
 
@@ -164,7 +176,7 @@ public class Tile : MonoBehaviour
         StartCoroutine(FloodReveal(this));
     }
 
-    void ToggleFlag()
+    protected virtual void ToggleFlag()
     {
         if (IsRevealed) return;
         IsFlagged = !IsFlagged;
@@ -173,7 +185,7 @@ public class Tile : MonoBehaviour
 
     // Reveals ring by ring, waiting RevealDelay between each ring for the animation.
     // Spawns missing tiles as it goes, since the map is infinite.
-    static IEnumerator FloodReveal(Tile start)
+    protected static IEnumerator FloodReveal(Tile start)
     {
         List<Tile> frontier = new List<Tile> { start };
         HashSet<Vector2Int> queued = new HashSet<Vector2Int> { start.GridPos };
@@ -212,7 +224,7 @@ public class Tile : MonoBehaviour
         Gamemanager.instance.AddAreaRevealed(counter);
     }
 
-    public void RevealSelf(bool countForProgress = true)
+    public virtual void RevealSelf(bool countForProgress = true)
     {
         if (IsRevealed) return;
         IsRevealed = true;
@@ -223,7 +235,7 @@ public class Tile : MonoBehaviour
         if (countForProgress) Gamemanager.instance.AddAreaRevealed(1);
     }
 
-    int CountAdjacentBombs()
+    protected virtual int CountAdjacentBombs()
     {
         int count = 0;
         foreach (Vector2Int o in Neighbours)
@@ -231,14 +243,14 @@ public class Tile : MonoBehaviour
         return count;
     }
 
-    void UpdateTag()
+    protected virtual void UpdateTag()
     {
         tag = IsBombAt(GridPos) ? "Bomb" : "NotBomb";
     }
 
     // ================= Visuals =================
 
-    void RefreshVisual()
+    protected virtual void RefreshVisual()
     {
         Sprite s;
 
