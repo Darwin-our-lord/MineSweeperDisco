@@ -4,6 +4,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 enum InputMode
 {
     Flag,
@@ -56,7 +57,7 @@ public class MenuManager : MonoBehaviour
     {
         if(pauseAction.triggered)
         {
-            EventSystem.current.SetSelectedGameObject(pauseMenu.transform.GetChild(2).gameObject);
+            EventSystem.current.SetSelectedGameObject(pauseMenu.transform.GetComponentInChildren<Button>().gameObject);
             pauseMenu.SetActive(!pauseMenu.activeSelf);
             Time.timeScale = pauseMenu.activeSelf ? 0f : 1f;
         }
@@ -82,11 +83,15 @@ public class MenuManager : MonoBehaviour
     {
         mainMenu.SetActive(false);
         settingsMenu.SetActive(true);
+
+        EventSystem.current.SetSelectedGameObject(settingsMenu.transform.GetComponentInChildren<Button>().gameObject);
     }
     public void BackButton()
     {
         mainMenu.SetActive(true);
         settingsMenu.SetActive(false);
+
+        EventSystem.current.SetSelectedGameObject(mainMenu.transform.GetComponentInChildren<Button>().gameObject);
     }
 
     public void SetInputModeForFlag()
