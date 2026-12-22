@@ -64,6 +64,16 @@ public class MenuManager : MonoBehaviour
             Time.timeScale = pauseMenu.activeSelf ? 0f : 1f;
         }
     }
+
+    public void SetSFXVolume(float volume)
+    {
+        Settings.sfxVolume = volume;
+    }
+    public void SetBGMVolume(float volume)
+    {
+        Settings.bgmusicVolume = volume;
+    }
+
     public void ResumeButton()
     {
         pauseMenu.SetActive(false);

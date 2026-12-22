@@ -51,6 +51,8 @@ MonoBehaviour:
   flagSprite: {fileID: 5103469451270025335, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
   bombSprite: {fileID: -6049506476928857514, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
   numberSprites: []
+  revealSound: {fileID: 8300000, guid: 94ccea354a7166748992f9923219797d, type: 3}
+  flagSound: {fileID: 8300000, guid: af5fc4ed4905d5f47800ad3238d72b02, type: 3}
   unknownSprite: {fileID: -4365686045070265905, guid: 10829c03a2229494e95dbc4b37739c6b, type: 3}
 --- !u!212 &5823661781947236423
 SpriteRenderer:

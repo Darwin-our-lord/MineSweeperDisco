@@ -45,6 +45,10 @@ public class Tile : MonoBehaviour
     protected InputAction RevealAction;
     protected InputAction FlagAction;
 
+    [Header("Sound Effects")]
+    [SerializeField] private AudioClip revealSound;
+    [SerializeField] private AudioClip flagSound;
+
 
     public static void ResetWorld(GameObject prefab, GameObject undiscoveredPrefab, float bombChance, int seed)
     {
@@ -69,7 +73,7 @@ public class Tile : MonoBehaviour
 
         GameObject prefab = customTile && customPrefabs != null && customPrefabs.Length > 0 ? customPrefabs[Random.Range(0, customPrefabs.Length)] : (isUndiscovered ? UndiscoveredPrefab : Prefab);
         
-        Tile newTile = Instantiate(prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity).GetComponent<Tile>();
+        Tile newTile = Instantiate(prefab, new Vector3(p.x, p.y, 0f), Quaternion.identity, GameObject.FindGameObjectWithTag("TileContainer").transform).GetComponent<Tile>();
 
         newTile.isUndiscovered = isUndiscovered;
 
@@ -201,6 +205,7 @@ public class Tile : MonoBehaviour
     {
         if (IsRevealed) return;
         IsFlagged = !IsFlagged;
+        SoundManager.instance.PlaySound(flagSound, transform.position, Settings.sfxVolume);
         RefreshVisual();
     }
 
@@ -220,7 +225,7 @@ public class Tile : MonoBehaviour
             foreach (Tile t in frontier)
             {
                 if (t == null) continue;
-                t.RevealSelf(false);
+                t.RevealSelf(false, counter % 2 != 1);
 
                 counter++;
 
@@ -245,9 +250,11 @@ public class Tile : MonoBehaviour
         Gamemanager.instance.AddAreaRevealed(counter);
     }
 
-    public virtual void RevealSelf(bool countForProgress = true)
+    public virtual void RevealSelf(bool countForProgress = true, bool playSound = true)
     {
         if (IsRevealed) return;
+
+        if (playSound) SoundManager.instance.PlaySound(revealSound, transform.position, Settings.sfxVolume);
         IsRevealed = true;
         IsFlagged = false;
         AdjacentBombs = CountAdjacentBombs();

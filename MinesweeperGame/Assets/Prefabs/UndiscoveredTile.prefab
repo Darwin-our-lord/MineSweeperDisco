@@ -166,3 +166,5 @@ MonoBehaviour:
   - {fileID: 5621994526630459534, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
   - {fileID: 3486151878961146113, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
   - {fileID: -7897735285266637769, guid: c80382b2526d2f6468c11f0a2425aea6, type: 3}
+  revealSound: {fileID: 8300000, guid: 94ccea354a7166748992f9923219797d, type: 3}
+  flagSound: {fileID: 8300000, guid: af5fc4ed4905d5f47800ad3238d72b02, type: 3}

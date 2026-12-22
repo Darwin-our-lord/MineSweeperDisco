@@ -177,7 +177,7 @@ public class WorldMaker : MonoBehaviour
         foreach (Vector3 pos in deletedRevealed)
         {
             Tile tile = Tile.GetOrCreate(Vector2Int.RoundToInt(pos));
-            tile.RevealSelf(false);
+            tile.RevealSelf(false, false);
         }
 
         deletedRevealed.Clear();
