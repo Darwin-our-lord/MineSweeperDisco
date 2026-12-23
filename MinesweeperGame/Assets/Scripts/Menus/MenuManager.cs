@@ -31,6 +31,10 @@ public class MenuManager : MonoBehaviour
     [Header("")]
     [SerializeField] Slider sfxSlider;
     [SerializeField] Slider bgmSlider;
+
+    [Header("")]
+    [SerializeField] Animator mainMenuAnimator;
+
     [Header("")]
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private GameObject inputBlocker;
@@ -105,15 +109,13 @@ public class MenuManager : MonoBehaviour
     }
     public void SettingsMenuButton()
     {
-        mainMenu.SetActive(false);
-        settingsMenu.SetActive(true);
+        mainMenuAnimator.SetTrigger("OpenSettings");
 
         EventSystem.current.SetSelectedGameObject(settingsMenu.transform.GetComponentInChildren<Button>().gameObject);
     }
     public void BackButton()
     {
-        mainMenu.SetActive(true);
-        settingsMenu.SetActive(false);
+        mainMenuAnimator.SetTrigger("CloseSettings");
 
         EventSystem.current.SetSelectedGameObject(mainMenu.transform.GetComponentInChildren<Button>().gameObject);
     }
