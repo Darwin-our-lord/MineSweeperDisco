@@ -35,11 +35,13 @@ public class CameraController : MonoBehaviour
 
         Vector3 mouseWorldPos = new Vector3(Mouse.current.position.x.ReadValue(), Mouse.current.position.y.ReadValue(), 0);
 
-        if (mouseWorldPos.y >= Screen.height - panBorderThickness) { ver = 1; }//top
-        if (mouseWorldPos.y <= panBorderThickness) { ver = -1; }//bot
-        if (mouseWorldPos.x >= Screen.width - panBorderThickness) { hor = 1; }//right
-        if (mouseWorldPos.x <= panBorderThickness) { hor = -1; }//left
-        
+        if (Settings.enableCameraPanning)
+        {
+            if (mouseWorldPos.y >= Screen.height - panBorderThickness) { ver = 1; }//top
+            if (mouseWorldPos.y <= panBorderThickness) { ver = -1; }//bot
+            if (mouseWorldPos.x >= Screen.width - panBorderThickness) { hor = 1; }//right
+            if (mouseWorldPos.x <= panBorderThickness) { hor = -1; }//left
+        }
 
         if (SprintAction.IsPressed()) transform.position += new Vector3(hor, ver, 0).normalized * cameraSprintSpeed * Time.deltaTime;
         else transform.position += new Vector3(hor, ver, 0).normalized * cameraSpeed * Time.deltaTime;

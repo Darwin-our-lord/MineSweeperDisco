@@ -6,6 +6,7 @@ public static class Settings
     public static float CameraSpeed = 5f;
     public static float CameraSprintSpeed = 10f;
     public static bool scaleCameraSpeedWithWorldSize = true;
+    public static bool enableCameraPanning = true;
     public static float PanBorderThickness = 10f;
     #endregion
 

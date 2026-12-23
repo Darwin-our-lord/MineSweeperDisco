@@ -31,7 +31,10 @@ public class MenuManager : MonoBehaviour
     [Header("")]
     [SerializeField] Slider sfxSlider;
     [SerializeField] Slider bgmSlider;
+    [Header("")]
+    [SerializeField] Toggle cameraPanningToggle;
 
+    [Header("")]
     [Header("")]
     [SerializeField] Animator mainMenuAnimator;
 
@@ -64,7 +67,7 @@ public class MenuManager : MonoBehaviour
         MoveDownAction = gameplayMap.FindAction("MoveDown", throwIfNotFound: true);
         pauseAction = gameplayMap.FindAction("Pause", throwIfNotFound: true);
 
-        SetSliders();
+        SetSettings();
     }
     private void Update()
     {
@@ -75,10 +78,12 @@ public class MenuManager : MonoBehaviour
             Time.timeScale = pauseMenu.activeSelf ? 0f : 1f;
         }
     }
-    private void SetSliders()
+    private void SetSettings() //used to set the settings menu sliders and toggles to the current settings values at the start of menu, (yes this is needed)
     {
         if(sfxSlider != null) sfxSlider.value = Settings.sfxVolume;
         if(bgmSlider != null) bgmSlider.value = Settings.bgmusicVolume;
+           
+        if(cameraPanningToggle != null) cameraPanningToggle.isOn = Settings.enableCameraPanning;
     }
     public void SetSFXVolume(float volume)
     {
@@ -88,6 +93,10 @@ public class MenuManager : MonoBehaviour
     {
         Settings.bgmusicVolume = volume;
         SoundManager.instance.ChangeBackgroundMusicVolumeDuringPlay();
+    }
+    public void SetCameraPanning(bool enabled)
+    {
+        Settings.enableCameraPanning = enabled;
     }
 
     public void ResumeButton()
@@ -102,10 +111,12 @@ public class MenuManager : MonoBehaviour
     public void MainMenuButton()
     {
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+        Time.timeScale = 1f;
     }
     public void QuitGameButton()
     {
         Application.Quit();
+        Time.timeScale = 1f;
     }
     public void SettingsMenuButton()
     {
