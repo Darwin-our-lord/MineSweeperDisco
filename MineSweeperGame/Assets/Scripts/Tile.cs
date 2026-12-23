@@ -154,8 +154,8 @@ public class Tile : MonoBehaviour
     {
         if(isUndiscovered) return; // Don't allow interaction with undiscovered tiles (rasmus du holder dig bare langt væk dit "søde rare væsen")
 
-        if (RevealAction.IsPressed()) OnLeftClick();
-        else if (FlagAction.IsPressed()) ToggleFlag();
+        if (RevealAction.WasPressedThisFrame()) OnLeftClick();
+        else if (FlagAction.WasPressedThisFrame()) ToggleFlag();
     }
 
     // ================= Gameplay =================
